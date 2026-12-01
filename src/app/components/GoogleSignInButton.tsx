@@ -27,7 +27,7 @@ function loadGoogleIdentity():Promise<void>{
     if(googleScriptPromise)
         return googleScriptPromise;
 
-    googleScriptPromise=new Promise((resolve,reject)=>{
+    googleScriptPromise=new Promise<void>((resolve,reject)=>{
         let script=document.querySelector<HTMLScriptElement>(`script[src="${googleScriptUrl}"]`);
         if(!script){
             script=document.createElement("script");
