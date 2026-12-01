@@ -8,7 +8,7 @@ interface IGoogleCredentialResponse{
 
 interface IGoogleIdentityApi{
     initialize(options:{client_id:string;callback:(response:IGoogleCredentialResponse)=>void}):void;
-    renderButton(parent:HTMLElement,options:{theme:"outline"|"filled_black";size:"large";shape:"rectangular";text:"continue_with";width:number}):void;
+    renderButton(parent:HTMLElement,options:{theme:"outline"|"filled_black";size:"medium";shape:"rectangular";text:"continue_with";width:number}):void;
 }
 
 declare global{
@@ -85,7 +85,7 @@ export function GoogleSignInButton({disabled=false,onCredential}:IProps){
                 containerRef.current.replaceChildren();
                 window.google.accounts.id.renderButton(containerRef.current,{
                     theme:getButtonTheme(),
-                    size:"large",
+                    size:"medium",
                     shape:"rectangular",
                     text:"continue_with",
                     width:320,

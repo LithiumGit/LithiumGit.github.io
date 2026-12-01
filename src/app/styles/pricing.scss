@@ -385,6 +385,9 @@
   &.is-disabled { pointer-events: none; opacity: 0.55; }
 
   > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 320px;
     height: 40px;
     overflow: hidden;
