@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { Routes } from "../../../lib";
 
 interface IEnvelope<T>{
-    isSuccess?:boolean; IsSuccess?:boolean; data?:T; Data?:T; message?:string; Message?:string;
+    isSuccess?:boolean; data?:T; message?:string;
 }
 interface IProfile{
-    fullName?:string; FullName?:string; emailAddress?:string; EmailAddress?:string;
+    fullName?:string; emailAddress?:string;
 }
-interface ISubscription{subscription?:string; Subscription?:string;}
+interface ISubscription{subscription?:string;}
 
 const apiUrl=process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/,"")||"";
 
@@ -49,15 +49,15 @@ export default function AccountSettings(){
                     profileResponse.json() as Promise<IEnvelope<IProfile>>,
                     subscriptionResponse.json() as Promise<IEnvelope<ISubscription>>,
                 ]);
-                const profileData=profileEnvelope.data||profileEnvelope.Data;
-                const subscriptionData=subscriptionEnvelope.data||subscriptionEnvelope.Data;
-                if(!profileResponse.ok||!(profileEnvelope.isSuccess??profileEnvelope.IsSuccess)||!profileData)
-                    throw new Error(profileEnvelope.message||profileEnvelope.Message||"Could not load your profile.");
-                if(!subscriptionResponse.ok||!(subscriptionEnvelope.isSuccess??subscriptionEnvelope.IsSuccess)||!subscriptionData)
-                    throw new Error(subscriptionEnvelope.message||subscriptionEnvelope.Message||"Could not load your subscription.");
-                const fullName=profileData.fullName||profileData.FullName||"";
-                const emailAddress=profileData.emailAddress||profileData.EmailAddress||"";
-                const plan=subscriptionData.subscription||subscriptionData.Subscription||"FREE";
+                const profileData=profileEnvelope.data;
+                const subscriptionData=subscriptionEnvelope.data;
+                if(!profileResponse.ok||!profileEnvelope.isSuccess||!profileData)
+                    throw new Error(profileEnvelope.message||"Could not load your profile.");
+                if(!subscriptionResponse.ok||!subscriptionEnvelope.isSuccess||!subscriptionData)
+                    throw new Error(subscriptionEnvelope.message||"Could not load your subscription.");
+                const fullName=profileData.fullName||"";
+                const emailAddress=profileData.emailAddress||"";
+                const plan=subscriptionData.subscription||"FREE";
                 setProfile({fullName,emailAddress});
                 setSubscription(plan.toUpperCase());
                 if(emailAddress) window.sessionStorage.setItem("lithiumgit.accountEmail",emailAddress);

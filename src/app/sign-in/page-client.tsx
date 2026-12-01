@@ -2,10 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { createDesktopGoogleCallback, signInWithGoogle } from "../auth/googleSignIn";
 import "../styles/pricing.scss";
 
-interface IEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
-interface ILogin { token?: string; Token?: string; emailAddress?: string; EmailAddress?: string; fullName?:string; FullName?:string; }
+interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
+interface ILogin { token?: string; emailAddress?: string; fullName?:string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 
 export default function SignInForm() {
@@ -16,6 +18,26 @@ export default function SignInForm() {
     const [desktopHandoffUrl, setDesktopHandoffUrl] = useState("");
     const [returnTo, setReturnTo] = useState(Routes.Pricing);
     const [desktopParams, setDesktopParams] = useState<{state:string;challenge:string;callbackScheme:"lithiumgit"|"lithiumgit-dev"}|null>(null);
+
+    const googleSignIn = async(credential:string)=>{
+        setBusy(true);
+        setError("");
+        try{
+            const account=await signInWithGoogle(credential);
+            if(desktopParams){
+                const callbackUrl=await createDesktopGoogleCallback(account.token,desktopParams);
+                setDesktopHandoffUrl(callbackUrl);
+                setBusy(false);
+                window.location.assign(callbackUrl);
+                return;
+            }
+            window.location.assign(returnTo);
+        }
+        catch(signInError){
+            setError(signInError instanceof Error?signInError.message:"Google sign-in failed.");
+            setBusy(false);
+        }
+    };
 
     useEffect(() => {
         const params=new URLSearchParams(window.location.search);
@@ -41,13 +63,13 @@ export default function SignInForm() {
                 : returnTo;
             const response = await fetch(`${apiUrl}/Auth`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userName, password, returnTo:resumePath }) });
             const envelope = await response.json() as IEnvelope<ILogin>;
-            const account = envelope.data || envelope.Data;
-            const token = account?.token || account?.Token;
-            if (!response.ok || !(envelope.isSuccess ?? envelope.IsSuccess) || !token) throw new Error(envelope.message || envelope.Message || "Sign in failed.");
+            const account = envelope.data;
+            const token = account?.token;
+            if (!response.ok || !envelope.isSuccess || !token) throw new Error(envelope.message || "Sign in failed.");
             sessionStorage.setItem("lithiumgit.accessToken", token);
-            const email = account?.emailAddress || account?.EmailAddress;
+            const email = account?.emailAddress;
             if (email) sessionStorage.setItem("lithiumgit.accountEmail", email);
-            const fullName=account?.fullName||account?.FullName;
+            const fullName=account?.fullName;
             if(fullName) sessionStorage.setItem("lithiumgit.accountName",fullName);
             if(desktopParams){
                 const codeResponse=await fetch(`${apiUrl}/Auth/desktop-code`,{
@@ -55,11 +77,11 @@ export default function SignInForm() {
                     headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
                     body:JSON.stringify({codeChallenge:desktopParams.challenge}),
                 });
-                const codeEnvelope=await codeResponse.json() as IEnvelope<{code?:string;Code?:string}>;
-                const codeData=codeEnvelope.data||codeEnvelope.Data;
-                const code=codeData?.code||codeData?.Code;
-                if(!codeResponse.ok || !(codeEnvelope.isSuccess??codeEnvelope.IsSuccess) || !code)
-                    throw new Error(codeEnvelope.message||codeEnvelope.Message||"Could not complete desktop sign-in.");
+                const codeEnvelope=await codeResponse.json() as IEnvelope<{code?:string}>;
+                const codeData=codeEnvelope.data;
+                const code=codeData?.code;
+                if(!codeResponse.ok || !codeEnvelope.isSuccess || !code)
+                    throw new Error(codeEnvelope.message||"Could not complete desktop sign-in.");
                 const callbackUrl=`${desktopParams.callbackScheme}://auth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(desktopParams.state)}`;
                 setDesktopHandoffUrl(callbackUrl);
                 setBusy(false);
@@ -93,6 +115,8 @@ export default function SignInForm() {
                 {error && <p className="text-danger" role="alert">{error}</p>}
                 <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
             </form>
+            <div className="google-signin-divider"><span>or</span></div>
+            <GoogleSignInButton disabled={busy} onCredential={credential=>{void googleSignIn(credential);}} />
             <p className="signin-pricing-link"><a href={Routes.ForgotPassword}>Forgot your password?</a></p>
             <p className="signin-pricing-link">New to LithiumGit? <a href={`${Routes.SignUp}?returnTo=${encodeURIComponent(desktopParams ? `${Routes.SignIn}?desktop=1&state=${desktopParams.state}&code_challenge=${desktopParams.challenge}&callback_scheme=${desktopParams.callbackScheme}` : returnTo)}`}>Create an account</a></p>
         </section>

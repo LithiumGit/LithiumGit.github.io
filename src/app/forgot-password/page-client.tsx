@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { Constants, Routes } from "../../lib";
 import "../styles/pricing.scss";
 
-interface IEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
+interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 
 export default function ForgotPasswordForm() {
@@ -22,8 +22,8 @@ export default function ForgotPasswordForm() {
                 body: JSON.stringify({ email }),
             });
             const envelope = await response.json() as IEnvelope<boolean>;
-            if (!response.ok || !(envelope.isSuccess ?? envelope.IsSuccess))
-                throw new Error(envelope.message || envelope.Message || "Could not request a password reset.");
+            if (!response.ok || !envelope.isSuccess)
+                throw new Error(envelope.message || "Could not request a password reset.");
             setSent(true);
         } catch (resetError) {
             setError(resetError instanceof Error ? resetError.message : "Could not request a password reset.");

@@ -4,8 +4,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Distributions, Routes } from "../../lib";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 
-interface IApiEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
-interface ICheckoutResult { checkoutUrl?: string; CheckoutUrl?: string; }
+interface IApiEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
+interface ICheckoutResult { checkoutUrl?: string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 const tokenKey = "lithiumgit.accessToken";
 const emailKey = "lithiumgit.accountEmail";
@@ -76,10 +76,10 @@ export default function PaddleCheckout() {
                 throw new Error("Your session has expired. Sign in again to continue.");
             }
             const checkoutEnvelope = await checkoutResponse.json() as IApiEnvelope<ICheckoutResult>;
-            const checkout = checkoutEnvelope.data || checkoutEnvelope.Data;
-            const checkoutUrl = checkout?.checkoutUrl || checkout?.CheckoutUrl;
-            if (!checkoutResponse.ok || !(checkoutEnvelope.isSuccess ?? checkoutEnvelope.IsSuccess) || !checkoutUrl)
-                throw new Error(checkoutEnvelope.message || checkoutEnvelope.Message || "Checkout could not be started. Please try again.");
+            const checkout = checkoutEnvelope.data;
+            const checkoutUrl = checkout?.checkoutUrl;
+            if (!checkoutResponse.ok || !checkoutEnvelope.isSuccess || !checkoutUrl)
+                throw new Error(checkoutEnvelope.message || "Checkout could not be started. Please try again.");
             window.location.assign(checkoutUrl);
         } catch (purchaseError) {
             setError(purchaseError instanceof Error ? purchaseError.message : "Could not continue to checkout.");

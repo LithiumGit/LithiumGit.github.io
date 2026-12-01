@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
 import "../styles/pricing.scss";
 
-interface IEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
+interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 
 export default function ResetPasswordForm() {
@@ -36,9 +36,9 @@ export default function ResetPasswordForm() {
                     body:JSON.stringify({userId:currentUserId,token:currentToken}),
                 });
                 const envelope=await response.json() as IEnvelope<boolean>;
-                if(!response.ok || !(envelope.isSuccess??envelope.IsSuccess))
-                    throw new Error(envelope.message||envelope.Message||"Could not verify the reset link.");
-                const isValid=envelope.data??envelope.Data??false;
+                if(!response.ok || !envelope.isSuccess)
+                    throw new Error(envelope.message||"Could not verify the reset link.");
+                const isValid=envelope.data??false;
                 setTokenStatus(isValid?"valid":"invalid");
             }
             catch(validationError){
@@ -60,8 +60,8 @@ export default function ResetPasswordForm() {
                 body: JSON.stringify({ userId, token, password }),
             });
             const envelope = await response.json() as IEnvelope<boolean>;
-            if (!response.ok || !(envelope.isSuccess ?? envelope.IsSuccess))
-                throw new Error(envelope.message || envelope.Message || "Could not reset your password.");
+            if (!response.ok || !envelope.isSuccess)
+                throw new Error(envelope.message || "Could not reset your password.");
             setDone(true);
         } catch (resetError) {
             setError(resetError instanceof Error ? resetError.message : "Could not reset your password.");

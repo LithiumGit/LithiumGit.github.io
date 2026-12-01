@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
 import "../styles/pricing.scss";
 
-interface IEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
-interface ILogin { token?:string; Token?:string; emailAddress?:string; EmailAddress?:string; fullName?:string; FullName?:string; }
+interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
+interface ILogin { token?:string; emailAddress?:string; fullName?:string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 
 export default function ConfirmEmail() {
@@ -30,14 +30,14 @@ export default function ConfirmEmail() {
                     body: JSON.stringify({ userId, token }),
                 });
                 const envelope = await response.json() as IEnvelope<ILogin>;
-                const account=envelope.data||envelope.Data;
-                const accessToken=account?.token||account?.Token;
-                if (!response.ok || !(envelope.isSuccess ?? envelope.IsSuccess) || !accessToken)
-                    throw new Error(envelope.message || envelope.Message || "Could not confirm your email.");
+                const account=envelope.data;
+                const accessToken=account?.token;
+                if (!response.ok || !envelope.isSuccess || !accessToken)
+                    throw new Error(envelope.message || "Could not confirm your email.");
                 sessionStorage.setItem("lithiumgit.accessToken",accessToken);
-                const email=account?.emailAddress||account?.EmailAddress;
+                const email=account?.emailAddress;
                 if(email) sessionStorage.setItem("lithiumgit.accountEmail",email);
-                const fullName=account?.fullName||account?.FullName;
+                const fullName=account?.fullName;
                 if(fullName) sessionStorage.setItem("lithiumgit.accountName",fullName);
                 setStatus("confirmed");
                 const resumeUrl=new URL(safeReturnTo,window.location.origin);

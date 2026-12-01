@@ -2,10 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { createDesktopGoogleCallback, getDesktopGoogleAuth, signInWithGoogle } from "../auth/googleSignIn";
 import "../styles/pricing.scss";
 
-interface IEnvelope<T> { isSuccess?: boolean; IsSuccess?: boolean; data?: T; Data?: T; message?: string; Message?: string; }
-interface IAccount { emailAddress?: string; EmailAddress?: string; }
+interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
+interface IAccount { emailAddress?: string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 
 export default function SignUpForm() {
@@ -17,6 +19,28 @@ export default function SignUpForm() {
     const [error, setError] = useState("");
     const [sentTo, setSentTo] = useState("");
     const [returnTo, setReturnTo] = useState(Routes.Pricing);
+    const [desktopHandoffUrl,setDesktopHandoffUrl]=useState("");
+
+    const googleSignUp=async(credential:string)=>{
+        setBusy(true);
+        setError("");
+        try{
+            const account=await signInWithGoogle(credential);
+            const desktopAuth=getDesktopGoogleAuth(returnTo);
+            if(desktopAuth){
+                const callbackUrl=await createDesktopGoogleCallback(account.token,desktopAuth);
+                setDesktopHandoffUrl(callbackUrl);
+                setBusy(false);
+                window.location.assign(callbackUrl);
+                return;
+            }
+            window.location.assign(returnTo);
+        }
+        catch(signUpError){
+            setError(signUpError instanceof Error?signUpError.message:"Google sign-up failed.");
+            setBusy(false);
+        }
+    };
 
     useEffect(() => {
         const requested = new URLSearchParams(window.location.search).get("returnTo");
@@ -34,10 +58,10 @@ export default function SignUpForm() {
                 body: JSON.stringify({ fullName, email, password, returnTo }),
             });
             const envelope = await response.json() as IEnvelope<IAccount>;
-            const account = envelope.data || envelope.Data;
-            if (!response.ok || !(envelope.isSuccess ?? envelope.IsSuccess))
-                throw new Error(envelope.message || envelope.Message || "Could not create your account.");
-            setSentTo(account?.emailAddress || account?.EmailAddress || email);
+            const account = envelope.data;
+            if (!response.ok || !envelope.isSuccess)
+                throw new Error(envelope.message || "Could not create your account.");
+            setSentTo(account?.emailAddress || email);
             setBusy(false);
         } catch (signUpError) {
             setError(signUpError instanceof Error ? signUpError.message : "Could not create your account."); setBusy(false);
@@ -56,6 +80,14 @@ export default function SignUpForm() {
         </section>
     </main>;
 
+    if(desktopHandoffUrl) return <main className="pricing-page signin-page" style={{ minHeight: `calc(100vh - ${Constants.navHeight} - ${Constants.footerHeight})` }}>
+        <section className="signin-card">
+            <span className="pricing-eyebrow">LithiumGit account</span><h1>Sign-in complete</h1>
+            <p>Return to LithiumGit to continue. If the app didn’t open, use the button below.</p>
+            <a className="pricing-button pricing-button-primary" href={desktopHandoffUrl}>Open LithiumGit</a>
+        </section>
+    </main>;
+
     return <main className="pricing-page signin-page" style={{ minHeight: `calc(100vh - ${Constants.navHeight} - ${Constants.footerHeight})` }}>
         <section className="signin-card">
             <span className="pricing-eyebrow">LithiumGit account</span><h1>Create your account</h1>
@@ -68,6 +100,8 @@ export default function SignUpForm() {
                 {error && <p className="text-danger" role="alert">{error}</p>}
                 <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
             </form>
+            <div className="google-signin-divider"><span>or</span></div>
+            <GoogleSignInButton disabled={busy} onCredential={credential=>{void googleSignUp(credential);}} />
             <p className="signin-pricing-link">Already have an account? <a href={signInLink}>Sign in</a></p>
         </section>
     </main>;

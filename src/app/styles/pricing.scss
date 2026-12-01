@@ -360,6 +360,50 @@
 
 .signin-pricing-link { margin: 1.25rem 0 0; text-align: center; }
 
+.google-signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.25rem 0;
+  color: var(--svg-dark);
+  font-size: 0.88rem;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+  }
+}
+
+.google-signin {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+
+  &.is-disabled { pointer-events: none; opacity: 0.55; }
+
+  > div:first-child {
+    width: 320px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+}
+
+html[data-theme='dark'] .google-signin > div:first-child {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 2px;
+}
+
+.google-signin-error {
+  margin: 0.5rem 0 0;
+  color: var(--svg-dark);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 .account-settings-shell {
   width: min(100%, 900px);
   margin: 0 auto;

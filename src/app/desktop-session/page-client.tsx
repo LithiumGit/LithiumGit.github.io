@@ -5,20 +5,14 @@ import { Routes } from "../../lib";
 
 interface IEnvelope<T>{
     isSuccess?:boolean;
-    IsSuccess?:boolean;
     data?:T;
-    Data?:T;
     message?:string;
-    Message?:string;
 }
 
 interface IAccountSession{
     token?:string;
-    Token?:string;
     emailAddress?:string;
-    EmailAddress?:string;
     fullName?:string;
-    FullName?:string;
 }
 
 const apiUrl=process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/,"") || "";
@@ -51,14 +45,14 @@ export default function DesktopSession(){
                     cache:"no-store",
                 });
                 const envelope=await response.json() as IEnvelope<IAccountSession>;
-                const account=envelope.data||envelope.Data;
-                const token=account?.token||account?.Token;
-                if(!response.ok || !(envelope.isSuccess??envelope.IsSuccess) || !token)
-                    throw new Error(envelope.message||envelope.Message||"Could not sign in to the website.");
+                const account=envelope.data;
+                const token=account?.token;
+                if(!response.ok || !envelope.isSuccess || !token)
+                    throw new Error(envelope.message||"Could not sign in to the website.");
 
                 window.sessionStorage.setItem("lithiumgit.accessToken",token);
-                const email=account?.emailAddress||account?.EmailAddress;
-                const fullName=account?.fullName||account?.FullName;
+                const email=account?.emailAddress;
+                const fullName=account?.fullName;
                 if(email) window.sessionStorage.setItem("lithiumgit.accountEmail",email);
                 if(fullName) window.sessionStorage.setItem("lithiumgit.accountName",fullName);
                 window.location.replace(Routes.Pricing);
