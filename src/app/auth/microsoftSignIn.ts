@@ -16,6 +16,10 @@ const clientId=process.env.NEXT_PUBLIC_MICROSOFT_CLIENT_ID?.trim()||"";
 const apiUrl=process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/,"")||"";
 let microsoftClientPromise:Promise<PublicClientApplication>|undefined;
 
+function getRedirectUri():string{
+    return `${window.location.origin}/redirect`;
+}
+
 function getMicrosoftClient():Promise<PublicClientApplication>{
     if(!clientId)
         return Promise.reject(new Error("Microsoft sign-in is not configured yet."));
@@ -24,7 +28,7 @@ function getMicrosoftClient():Promise<PublicClientApplication>{
             auth:{
                 clientId,
                 authority:"https://login.microsoftonline.com/common",
-                redirectUri:typeof window!=="undefined"?window.location.origin:"",
+                redirectUri:typeof window!=="undefined"?getRedirectUri():"",
             },
         });
         microsoftClientPromise=client.initialize().then(()=>client).catch(error=>{
@@ -44,7 +48,7 @@ export async function getMicrosoftCredential():Promise<string>{
     const result=await client.loginPopup({
         scopes:["openid","profile","email"],
         prompt:"select_account",
-        redirectUri:window.location.origin,
+        redirectUri:getRedirectUri(),
     });
     if(!result.idToken)
         throw new Error("Microsoft sign-in did not return an identity token.");
