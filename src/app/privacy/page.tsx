@@ -18,7 +18,7 @@ export default function Privacy(){
                 <div className="col-12 col-md-8">
                     <h3>LithiumGit Privacy Policy</h3>
                     <br />
-                    <h5>Last updated: 6 November, 2026</h5>
+                    <h5>Last updated: 2 December, 2026</h5>
                     <p className="pt-2">
                         This policy explains what information LithiumGit collects, why, and who it is shared with. It covers the
                         LithiumGit desktop app, this website (lithiumgit.com), and the LithiumGit account and subscription service.
@@ -39,12 +39,26 @@ export default function Privacy(){
                     </p>
 
                     <h5 className="pt-3">Your LithiumGit account</h5>
-                    <p>A LithiumGit account is only needed for Premium. When you create one, we store:</p>
+                    <p>A LithiumGit account is used to manage subscriptions and access Premium features. We store:</p>
                     <ul>
-                        <li>your username, email address and full name, and</li>
-                        <li>your password, stored only as a salted hash that we cannot read.</li>
+                        <li>your username, email address and full name;</li>
+                        <li>your password as a salted hash, if you use password sign-in; and</li>
+                        <li>the sign-in provider and provider account identifier when you use Google or Microsoft sign-in.</li>
                     </ul>
-                    <p>We use this to sign you in, provide Premium, and contact you about your account or subscription.</p>
+                    <p>
+                        When you sign in with Google or Microsoft, that provider authenticates you and returns your name, email
+                        address and provider account identifier. We use these details to create or link your LithiumGit account.
+                        The provider sign-in token is sent to our API for verification, but we do not store that token on our
+                        servers. We do not receive your Google or Microsoft password. Microsoft sign-in uses a browser library
+                        that may temporarily keep authentication data in the browser's session storage. If the provider email
+                        matches an existing LithiumGit account, we link the provider sign-in to that account.
+                    </p>
+                    <p>We use your account information to sign you in, provide Premium, and contact you about your account or subscription.</p>
+                    <p>
+                        The desktop app stores your LithiumGit session token encrypted with your operating system's secure storage.
+                        It also keeps your account name, email and subscription status locally so your sign-in and plan remain
+                        available when you reopen the app. Signing out removes this saved account information.
+                    </p>
 
                     <h5 className="pt-3">Subscriptions and payments</h5>
                     <p>
