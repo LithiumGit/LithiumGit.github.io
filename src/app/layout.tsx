@@ -1,7 +1,5 @@
-import { Constants, StorageUtils } from '../lib';
-import { Footer } from './components/footer';
-import { Nav } from './components';
-import { HtmlIds } from '@/lib/constants/HtmlIds';
+import { StorageUtils } from '../lib';
+import { SiteChrome } from './components/SiteChrome';
 
 export default function RootLayout({
   children,
@@ -37,11 +35,7 @@ export default function RootLayout({
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KMSXQ326"
           height="0" width="0" style={{ display: 'none', visibility: 'hidden' }}></iframe></noscript>
         {/* <!-- End Google Tag Manager (noscript) --> */}
-        <Nav />
-        <div id={HtmlIds.scrollContainer} className='overflow-auto' style={{ height: `calc(100% - ${Constants.navHeight})` }}>
-          {children}
-          <Footer />
-        </div>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>    
   );

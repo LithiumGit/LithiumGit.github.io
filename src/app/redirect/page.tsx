@@ -15,5 +15,14 @@ export default function MicrosoftRedirectBridgePage(){
         });
     },[]);
 
-    return <main style={{padding:"2rem",textAlign:"center"}}>Completing Microsoft sign-in...</main>;
+    return <main style={{
+        position:"fixed",
+        inset:0,
+        display:"grid",
+        placeItems:"center",
+        margin:0,
+        background:"var(--bg-color, #fff)",
+        color:"var(--font-color, #282828)",
+        font:"500 1rem/1.5 system-ui, sans-serif",
+    }}>Completing Microsoft sign-in...</main>;
 }
