@@ -58,6 +58,11 @@ export class DocumentMenus{
             name:"Create",
             url:"#"+HtmlIds.create,
             subMenus:[],
+        },
+        {
+            name:"Account & Premium",
+            url:"#"+HtmlIds.account_premium,
+            subMenus:[],
         }
     ]
 }

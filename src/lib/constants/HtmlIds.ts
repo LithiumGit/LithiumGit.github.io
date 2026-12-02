@@ -10,5 +10,6 @@ export class HtmlIds{
     static readonly clone = "clone";
     static readonly recents = "recents";
     static readonly create = "create";
+    static readonly account_premium = "account_premium";
     static readonly scrollContainer = "scroll-container";
 }

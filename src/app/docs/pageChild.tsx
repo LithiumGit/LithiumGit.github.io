@@ -4,6 +4,7 @@ import { Fragment, useEffect } from "react";
 import { Constants, DocumentMenus, useMultiState } from "../../lib";
 import { ZIndexes } from "../../lib/constants/ZIndexes";
 import { ChangesView } from "./ChangesView";
+import { AccountPremium } from "./AccountPremium";
 import { CloneView } from "./CloneView";
 import { CommitsView } from "./CommitsView";
 import { ConfigView } from "./Config";
@@ -55,6 +56,7 @@ export function PageChild(){
             <CloneView onViewPort={()=> setState({selectedMenu:DocumentMenus.list[8].name})}/>
             <RecentsView onViewPort={()=> setState({selectedMenu:DocumentMenus.list[9].name})}/>
             <CreateView onViewPort={()=> setState({selectedMenu:DocumentMenus.list[10].name})}/>
+            <AccountPremium onViewPort={()=> setState({selectedMenu:DocumentMenus.list[11].name})}/>
         </div>
     </Fragment>
 }
