@@ -396,8 +396,8 @@
 }
 
 html[data-theme='dark'] .google-signin > div:first-child {
-  outline: 2px solid rgba(255, 255, 255, 0.72);
-  outline-offset: 2px;
+  outline: 1px solid var(--border-color);
+  outline-offset: 0;
 }
 
 .google-signin-error {
