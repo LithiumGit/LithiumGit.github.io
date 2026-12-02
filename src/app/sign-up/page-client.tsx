@@ -3,7 +3,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
-import { createDesktopGoogleCallback, getDesktopGoogleAuth, signInWithGoogle } from "../auth/googleSignIn";
+import { MicrosoftSignInButton } from "../components/MicrosoftSignInButton";
+import { createDesktopBrowserCallback, getDesktopBrowserAuth, signInWithGoogle } from "../auth/googleSignIn";
+import { signInWithMicrosoft } from "../auth/microsoftSignIn";
 import "../styles/pricing.scss";
 
 interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
@@ -26,9 +28,9 @@ export default function SignUpForm() {
         setError("");
         try{
             const account=await signInWithGoogle(credential);
-            const desktopAuth=getDesktopGoogleAuth(returnTo);
+            const desktopAuth=getDesktopBrowserAuth(returnTo);
             if(desktopAuth){
-                const callbackUrl=await createDesktopGoogleCallback(account.token,desktopAuth);
+                const callbackUrl=await createDesktopBrowserCallback(account.token,desktopAuth);
                 setDesktopHandoffUrl(callbackUrl);
                 setBusy(false);
                 window.location.assign(callbackUrl);
@@ -38,6 +40,27 @@ export default function SignUpForm() {
         }
         catch(signUpError){
             setError(signUpError instanceof Error?signUpError.message:"Google sign-up failed.");
+            setBusy(false);
+        }
+    };
+
+    const microsoftSignUp=async(credential:string)=>{
+        setBusy(true);
+        setError("");
+        try{
+            const account=await signInWithMicrosoft(credential);
+            const desktopAuth=getDesktopBrowserAuth(returnTo);
+            if(desktopAuth){
+                const callbackUrl=await createDesktopBrowserCallback(account.token,desktopAuth);
+                setDesktopHandoffUrl(callbackUrl);
+                setBusy(false);
+                window.location.assign(callbackUrl);
+                return;
+            }
+            window.location.assign(returnTo);
+        }
+        catch(signUpError){
+            setError(signUpError instanceof Error?signUpError.message:"Microsoft sign-up failed.");
             setBusy(false);
         }
     };
@@ -102,6 +125,7 @@ export default function SignUpForm() {
             </form>
             <div className="google-signin-divider"><span>or</span></div>
             <GoogleSignInButton disabled={busy} onCredential={credential=>{void googleSignUp(credential);}} />
+            <MicrosoftSignInButton disabled={busy} onCredential={microsoftSignUp} />
             <p className="signin-pricing-link">Already have an account? <a href={signInLink}>Sign in</a></p>
         </section>
     </main>;

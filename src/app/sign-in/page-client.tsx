@@ -3,7 +3,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Constants, Routes } from "../../lib";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
-import { createDesktopGoogleCallback, signInWithGoogle } from "../auth/googleSignIn";
+import { MicrosoftSignInButton } from "../components/MicrosoftSignInButton";
+import { createDesktopBrowserCallback, signInWithGoogle } from "../auth/googleSignIn";
+import { signInWithMicrosoft } from "../auth/microsoftSignIn";
 import "../styles/pricing.scss";
 
 interface IEnvelope<T> { isSuccess?: boolean; data?: T; message?: string; }
@@ -25,7 +27,7 @@ export default function SignInForm() {
         try{
             const account=await signInWithGoogle(credential);
             if(desktopParams){
-                const callbackUrl=await createDesktopGoogleCallback(account.token,desktopParams);
+                const callbackUrl=await createDesktopBrowserCallback(account.token,desktopParams);
                 setDesktopHandoffUrl(callbackUrl);
                 setBusy(false);
                 window.location.assign(callbackUrl);
@@ -35,6 +37,26 @@ export default function SignInForm() {
         }
         catch(signInError){
             setError(signInError instanceof Error?signInError.message:"Google sign-in failed.");
+            setBusy(false);
+        }
+    };
+
+    const microsoftSignIn=async(credential:string)=>{
+        setBusy(true);
+        setError("");
+        try{
+            const account=await signInWithMicrosoft(credential);
+            if(desktopParams){
+                const callbackUrl=await createDesktopBrowserCallback(account.token,desktopParams);
+                setDesktopHandoffUrl(callbackUrl);
+                setBusy(false);
+                window.location.assign(callbackUrl);
+                return;
+            }
+            window.location.assign(returnTo);
+        }
+        catch(signInError){
+            setError(signInError instanceof Error?signInError.message:"Microsoft sign-in failed.");
             setBusy(false);
         }
     };
@@ -117,6 +139,7 @@ export default function SignInForm() {
             </form>
             <div className="google-signin-divider"><span>or</span></div>
             <GoogleSignInButton disabled={busy} onCredential={credential=>{void googleSignIn(credential);}} />
+            <MicrosoftSignInButton disabled={busy} onCredential={microsoftSignIn} />
             <p className="signin-pricing-link"><a href={Routes.ForgotPassword}>Forgot your password?</a></p>
             <p className="signin-pricing-link">New to LithiumGit? <a href={`${Routes.SignUp}?returnTo=${encodeURIComponent(desktopParams ? `${Routes.SignIn}?desktop=1&state=${desktopParams.state}&code_challenge=${desktopParams.challenge}&callback_scheme=${desktopParams.callbackScheme}` : returnTo)}`}>Create an account</a></p>
         </section>

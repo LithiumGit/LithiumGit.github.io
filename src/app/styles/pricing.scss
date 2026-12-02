@@ -407,6 +407,34 @@ html[data-theme='dark'] .google-signin > div:first-child {
   text-align: center;
 }
 
+.microsoft-signin {
+  width: 100%;
+  margin-top: 0.65rem;
+  text-align: center;
+}
+
+.microsoft-signin-button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: center;
+  width: min(320px, 100%);
+  min-height: 40px;
+  margin: 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--bg-color);
+  color: var(--font-color);
+  font: inherit;
+  cursor: pointer;
+
+  svg { width: 20px; height: 20px; }
+  span { text-align: center; }
+
+  &:hover:not(:disabled) { background: var(--bg-second-color); }
+  &:disabled { cursor: default; opacity: 0.55; }
+}
+
 .account-settings-shell {
   width: min(100%, 900px);
   margin: 0 auto;

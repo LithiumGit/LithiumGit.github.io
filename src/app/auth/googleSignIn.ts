@@ -14,7 +14,7 @@ interface IDesktopCodeResult{
     code?:string;
 }
 
-export interface IDesktopGoogleAuth{
+export interface IDesktopBrowserAuth{
     state:string;
     challenge:string;
     callbackScheme:"lithiumgit"|"lithiumgit-dev";
@@ -60,7 +60,7 @@ export async function signInWithGoogle(credential:string){
     return {token,email,fullName};
 }
 
-export function getDesktopGoogleAuth(path:string):IDesktopGoogleAuth|null{
+export function getDesktopBrowserAuth(path:string):IDesktopBrowserAuth|null{
     if(!path.startsWith("/")||path.startsWith("//"))
         return null;
     const url=new URL(path,window.location.origin);
@@ -76,7 +76,7 @@ export function getDesktopGoogleAuth(path:string):IDesktopGoogleAuth|null{
     return {state,challenge,callbackScheme};
 }
 
-export async function createDesktopGoogleCallback(token:string,desktopAuth:IDesktopGoogleAuth){
+export async function createDesktopBrowserCallback(token:string,desktopAuth:IDesktopBrowserAuth){
     const response=await fetch(`${apiUrl}/Auth/desktop-code`,{
         method:"POST",
         headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
