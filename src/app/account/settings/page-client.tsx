@@ -9,13 +9,14 @@ interface IEnvelope<T>{
 interface IProfile{
     fullName?:string; emailAddress?:string;
 }
-interface ISubscription{subscription?:string;}
+interface ISubscription{subscription?:string;source?:string;}
 
 const apiUrl=process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/,"")||"";
 
 export default function AccountSettings(){
     const [profile,setProfile]=useState<{fullName:string;emailAddress:string}|null>(null);
     const [subscription,setSubscription]=useState("");
+    const [subscriptionSource,setSubscriptionSource]=useState("");
     const [loading,setLoading]=useState(true);
     const [error,setError]=useState("");
 
@@ -60,6 +61,7 @@ export default function AccountSettings(){
                 const plan=subscriptionData.subscription||"FREE";
                 setProfile({fullName,emailAddress});
                 setSubscription(plan.toUpperCase());
+                setSubscriptionSource(subscriptionData.source||"");
                 if(emailAddress) window.sessionStorage.setItem("lithiumgit.accountEmail",emailAddress);
                 if(fullName) window.sessionStorage.setItem("lithiumgit.accountName",fullName);
             }
@@ -80,6 +82,7 @@ export default function AccountSettings(){
     </div>;
 
     const isPremium=subscription==="PREMIUM";
+    const normalizedSource=subscriptionSource.toLowerCase();
 
     return <div className="account-settings-shell">
         <header className="account-settings-heading">
@@ -105,6 +108,21 @@ export default function AccountSettings(){
                     <span className={`account-settings-plan-badge${isPremium?" is-premium":""}`}>{isPremium?"Active":"Current plan"}</span>
                 </div>
                 {!isPremium&&<a className="pricing-button pricing-button-primary" href={Routes.Pricing}>View Premium plans</a>}
+                {isPremium&&<div className="account-settings-cancellation">
+                    <h3>Cancel your subscription</h3>
+                    <p>Cancelling stops future renewals. Premium access continues until the end of your current paid period.</p>
+                    {normalizedSource==="microsoftstore"&&<p>
+                        Manage or cancel your purchase from the Microsoft account used to subscribe: {" "}
+                        <a href="https://account.microsoft.com/services" target="_blank" rel="noopener noreferrer">Microsoft Services &amp; subscriptions</a>.
+                    </p>}
+                    {normalizedSource==="paddle"&&<p>
+                        Use the <strong>Manage subscription</strong> link in your Paddle receipt, or visit {" "}
+                        <a href="https://paddle.net" target="_blank" rel="noopener noreferrer">Paddle&apos;s buyer portal</a> and request cancellation.
+                    </p>}
+                    {normalizedSource!=="microsoftstore"&&normalizedSource!=="paddle"&&<p>
+                        Contact <a href="mailto:tulshidas37@gmail.com">LithiumGit support</a> for help identifying where to cancel.
+                    </p>}
+                </div>}
             </section>
         </div>
     </div>;

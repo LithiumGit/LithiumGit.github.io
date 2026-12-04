@@ -479,6 +479,16 @@ html[data-theme='dark'] .google-signin > div:first-child {
 
 .account-settings-plan-name { color: var(--color-h1); font-size: 1.5rem; font-weight: 700; }
 
+.account-settings-cancellation {
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-color);
+
+  h3 { margin: 0 0 0.5rem; color: var(--color-h1); font-size: 1rem; }
+  p { margin: 0.4rem 0 0; color: var(--svg-dark); line-height: 1.55; }
+  a { color: var(--hover); text-decoration: underline; text-underline-offset: 2px; }
+}
+
 .account-settings-plan-badge {
   padding: 0.3rem 0.65rem;
   border: 1px solid var(--border-color);
