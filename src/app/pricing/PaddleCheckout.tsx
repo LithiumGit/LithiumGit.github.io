@@ -13,26 +13,19 @@ const emailKey = "lithiumgit.accountEmail";
 const paddleClientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
 const paddleEnvironment = process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT || "sandbox";
 
-declare global {
-    interface Window {
-        Paddle?: {
-            Environment: { set: (environment: "sandbox" | "production") => void };
-            Initialize: (options: { token: string }) => void;
-        };
-        lithiumGitPaddleInitializedToken?: string;
-    }
-}
-
-function PaddleJsScript() {
+function PaddleJsScript({ onReady }: { onReady: () => void }) {
     const initializePaddle = () => {
-        if (!paddleClientToken || !window.Paddle || window.lithiumGitPaddleInitializedToken === paddleClientToken)
+        if (!paddleClientToken || !window.Paddle)
             return;
 
-        if (paddleEnvironment.toLowerCase() === "sandbox")
-            window.Paddle.Environment.set("sandbox");
+        if (window.lithiumGitPaddleInitializedToken !== paddleClientToken) {
+            if (paddleEnvironment.toLowerCase() === "sandbox")
+                window.Paddle.Environment.set("sandbox");
 
-        window.Paddle.Initialize({ token: paddleClientToken });
-        window.lithiumGitPaddleInitializedToken = paddleClientToken;
+            window.Paddle.Initialize({ token: paddleClientToken });
+            window.lithiumGitPaddleInitializedToken = paddleClientToken;
+        }
+        onReady();
     };
 
     return paddleClientToken
@@ -54,6 +47,7 @@ export default function PaddleCheckout() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [appLaunchFailed, setAppLaunchFailed] = useState(false);
+    const [paddleReady, setPaddleReady] = useState(false);
     const periodMenuRef=useRef<HTMLDivElement>(null);
 
     useEffect(()=>{
@@ -98,6 +92,8 @@ export default function PaddleCheckout() {
             }
             if (!paddleClientToken)
                 throw new Error("Paddle checkout is not configured. Set the site's Sandbox client-side token and redeploy it.");
+            if (!paddleReady || !window.Paddle)
+                throw new Error("Secure checkout is still loading. Please try again in a moment.");
             if (!apiUrl) throw new Error("Online checkout is not configured yet.");
             const checkoutResponse = await fetch(`${apiUrl}/Subscription/checkout`, {
                 method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -112,19 +108,26 @@ export default function PaddleCheckout() {
             const checkoutUrl = checkout?.checkoutUrl;
             if (!checkoutResponse.ok || !checkoutEnvelope.isSuccess || !checkoutUrl)
                 throw new Error(checkoutEnvelope.message || "Checkout could not be started. Please try again.");
-            window.location.assign(checkoutUrl);
+            const transactionId = new URL(checkoutUrl).searchParams.get("_ptxn");
+            if (!transactionId)
+                throw new Error("Paddle did not return a valid checkout transaction.");
+            window.Paddle.Checkout.open({
+                transactionId,
+                ...(email ? { customer: { email } } : {})
+            });
+            setBusy(false);
         } catch (purchaseError) {
             setError(purchaseError instanceof Error ? purchaseError.message : "Could not continue to checkout.");
             setBusy(false);
         }
     };
 
-    if (token === null) return <PaddleJsScript />;
+    if (token === null) return <PaddleJsScript onReady={() => setPaddleReady(true)} />;
 
     const errorMessage = error && <p className="text-danger" role="alert">{error}</p>;
 
     if (!token) return <>
-        <PaddleJsScript />
+        <PaddleJsScript onReady={() => setPaddleReady(true)} />
         <div className="pricing-web-checkout">
         <p>Sign in to your LithiumGit account to continue. New to LithiumGit? Create a free account first. We&apos;ll email you a link to confirm it.</p>
         {errorMessage}
@@ -134,7 +137,7 @@ export default function PaddleCheckout() {
     </>;
 
     return <>
-        <PaddleJsScript />
+        <PaddleJsScript onReady={() => setPaddleReady(true)} />
         <form className="pricing-web-checkout" onSubmit={purchase}>
         {email && <p>Signed in as <strong>{email}</strong>. <a href={Routes.Checkout} onClick={e => { e.preventDefault(); signOut(); }}>Sign out</a></p>}
         <label id="checkout-period-label" htmlFor="checkout-period">Billing period</label>
