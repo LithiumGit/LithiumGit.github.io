@@ -11,7 +11,11 @@ declare global {
       Environment: { set: (environment: "sandbox" | "production") => void };
       Initialize: (options: { token: string }) => void;
       Checkout: {
-        open: (options: { transactionId: string; customer?: { email: string } }) => void;
+        open: (options: {
+          transactionId: string;
+          customer?: { email: string };
+          settings?: { successUrl: string };
+        }) => void;
       };
     };
     lithiumGitPaddleInitializedToken?: string;

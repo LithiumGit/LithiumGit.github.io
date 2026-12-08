@@ -113,7 +113,8 @@ export default function PaddleCheckout() {
                 throw new Error("Paddle did not return a valid checkout transaction.");
             window.Paddle.Checkout.open({
                 transactionId,
-                ...(email ? { customer: { email } } : {})
+                ...(email ? { customer: { email } } : {}),
+                settings: { successUrl: new URL(Routes.CheckoutSuccess, window.location.origin).toString() }
             });
             setBusy(false);
         } catch (purchaseError) {
