@@ -81,7 +81,7 @@ export default function PaddleCheckout() {
     const purchase = async (event: FormEvent) => {
         event.preventDefault(); setError(""); setBusy(true);
         try {
-            if (!isWindowsPlatform()) {
+            if (isWindowsPlatform()) {
                 setAppLaunchFailed(false);
                 window.location.href = `lithiumgit://store/checkout?period=${encodeURIComponent(period)}`;
                 window.setTimeout(() => {
@@ -163,7 +163,7 @@ export default function PaddleCheckout() {
         </div>
         {errorMessage}
         {appLaunchFailed && <p role="status">LithiumGit did not open? <a href={Distributions.MsStoreLink} target="_blank" rel="noreferrer">Install LithiumGit from Microsoft Store</a>, then return here to continue.</p>}
-        <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? (!isWindowsPlatform() ? "Opening LithiumGit…" : "Preparing secure checkout…") : "Continue to payment"}</button>
+        <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? (isWindowsPlatform() ? "Opening LithiumGit…" : "Preparing secure checkout…") : "Continue to payment"}</button>
         </form>
     </>;
 }
