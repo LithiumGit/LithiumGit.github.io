@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import { Distributions, Routes } from "../../lib";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 
@@ -9,6 +10,35 @@ interface ICheckoutResult { checkoutUrl?: string; }
 const apiUrl = process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/, "") || "";
 const tokenKey = "lithiumgit.accessToken";
 const emailKey = "lithiumgit.accountEmail";
+const paddleClientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || "";
+const paddleEnvironment = process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT || "sandbox";
+
+declare global {
+    interface Window {
+        Paddle?: {
+            Environment: { set: (environment: "sandbox" | "production") => void };
+            Initialize: (options: { token: string }) => void;
+        };
+        lithiumGitPaddleInitializedToken?: string;
+    }
+}
+
+function PaddleJsScript() {
+    const initializePaddle = () => {
+        if (!paddleClientToken || !window.Paddle || window.lithiumGitPaddleInitializedToken === paddleClientToken)
+            return;
+
+        if (paddleEnvironment.toLowerCase() === "sandbox")
+            window.Paddle.Environment.set("sandbox");
+
+        window.Paddle.Initialize({ token: paddleClientToken });
+        window.lithiumGitPaddleInitializedToken = paddleClientToken;
+    };
+
+    return paddleClientToken
+        ? <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" strategy="afterInteractive" onReady={initializePaddle} />
+        : null;
+}
 
 function isWindowsPlatform(){
     const navigatorWithHints = navigator as Navigator & { userAgentData?: { platform?: string } };
@@ -57,7 +87,7 @@ export default function PaddleCheckout() {
     const purchase = async (event: FormEvent) => {
         event.preventDefault(); setError(""); setBusy(true);
         try {
-            if (isWindowsPlatform()) {
+            if (!isWindowsPlatform()) {
                 setAppLaunchFailed(false);
                 window.location.href = `lithiumgit://store/checkout?period=${encodeURIComponent(period)}`;
                 window.setTimeout(() => {
@@ -66,6 +96,8 @@ export default function PaddleCheckout() {
                 }, 1800);
                 return;
             }
+            if (!paddleClientToken)
+                throw new Error("Paddle checkout is not configured. Set the site's Sandbox client-side token and redeploy it.");
             if (!apiUrl) throw new Error("Online checkout is not configured yet.");
             const checkoutResponse = await fetch(`${apiUrl}/Subscription/checkout`, {
                 method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -87,18 +119,23 @@ export default function PaddleCheckout() {
         }
     };
 
-    if (token === null) return null;
+    if (token === null) return <PaddleJsScript />;
 
     const errorMessage = error && <p className="text-danger" role="alert">{error}</p>;
 
-    if (!token) return <div className="pricing-web-checkout">
+    if (!token) return <>
+        <PaddleJsScript />
+        <div className="pricing-web-checkout">
         <p>Sign in to your LithiumGit account to continue. New to LithiumGit? Create a free account first. We&apos;ll email you a link to confirm it.</p>
         {errorMessage}
         <a className="pricing-button pricing-button-primary" href={`${Routes.SignIn}?returnTo=${encodeURIComponent(Routes.Checkout)}`}>Sign in</a>
         <a className="pricing-button pricing-button-secondary" href={`${Routes.SignUp}?returnTo=${encodeURIComponent(Routes.Checkout)}`}>Create an account</a>
-    </div>;
+        </div>
+    </>;
 
-    return <form className="pricing-web-checkout" onSubmit={purchase}>
+    return <>
+        <PaddleJsScript />
+        <form className="pricing-web-checkout" onSubmit={purchase}>
         {email && <p>Signed in as <strong>{email}</strong>. <a href={Routes.Checkout} onClick={e => { e.preventDefault(); signOut(); }}>Sign out</a></p>}
         <label id="checkout-period-label" htmlFor="checkout-period">Billing period</label>
         <div className="checkout-period-dropdown" ref={periodMenuRef}>
@@ -123,6 +160,7 @@ export default function PaddleCheckout() {
         </div>
         {errorMessage}
         {appLaunchFailed && <p role="status">LithiumGit did not open? <a href={Distributions.MsStoreLink} target="_blank" rel="noreferrer">Install LithiumGit from Microsoft Store</a>, then return here to continue.</p>}
-        <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? (isWindowsPlatform() ? "Opening LithiumGit…" : "Preparing secure checkout…") : "Continue to payment"}</button>
-    </form>;
+        <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>{busy ? (!isWindowsPlatform() ? "Opening LithiumGit…" : "Preparing secure checkout…") : "Continue to payment"}</button>
+        </form>
+    </>;
 }
