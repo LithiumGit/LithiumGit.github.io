@@ -4,9 +4,16 @@ import { UiUtils } from '../../lib/utilities/UiUtils';
 import '../styles/blogs/blog_index.scss';
 
 const PAGE_URL = "https://lithiumgit.com/blogs";
-const DATE_MODIFIED = "2026-10-29";
+const DATE_MODIFIED = "2026-12-09";
 
 const blogs = [
+    {
+        title: "How to Recover a Commit After Git Hard Reset",
+        href: "/blogs/recover-commit-after-git-hard-reset",
+        category: "Git Recovery",
+        description: "Use Git's reflog to find a commit moved out of your branch by git reset --hard, save it on a recovery branch, and understand which discarded changes cannot be restored.",
+        note: "Find the commit first; protect it before changing your branch again.",
+    },
     {
         title: "Why Anthropic Replaced Git With Scion - What Broke and What Changed",
         href: "/blogs/why-anthropic-replaced-git-with-scion",
