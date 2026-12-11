@@ -1,10 +1,14 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Distributions } from "../../lib";
+import { Distributions, Routes } from "../../lib";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 
 type BillingPeriod = "monthly" | "yearly";
+interface IEnvelope<T>{isSuccess?:boolean;data?:T;message?:string;}
+interface ICheckout{checkoutUrl?:string;}
+
+const apiUrl=process.env.NEXT_PUBLIC_LITHIUMGIT_API_URL?.replace(/\/+$/,"")||"";
 
 function isWindowsPlatform() {
     const navigatorWithHints = navigator as Navigator & { userAgentData?: { platform?: string } };
@@ -18,6 +22,7 @@ export default function CheckoutOptions() {
     const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [appLaunchFailed, setAppLaunchFailed] = useState(false);
+    const [error,setError]=useState("");
     const periodMenuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -45,25 +50,56 @@ export default function CheckoutOptions() {
         };
     }, [periodMenuOpen]);
 
-    const purchase = (event: FormEvent) => {
+    const purchase = async (event: FormEvent) => {
         event.preventDefault();
-        setAppLaunchFailed(false);
+        setError("");
+        if(platform === "windows"){
+            setAppLaunchFailed(false);
+            setBusy(true);
+            window.location.href = `lithiumgit://store/checkout?period=${encodeURIComponent(period)}`;
+            window.setTimeout(() => {
+                if (document.hasFocus())
+                    setAppLaunchFailed(true);
+                setBusy(false);
+            }, 1800);
+            return;
+        }
+
+        const token=window.sessionStorage.getItem("lithiumgit.accessToken");
+        if(!token){
+            window.location.assign(`${Routes.SignIn}?returnTo=${encodeURIComponent(Routes.Checkout)}`);
+            return;
+        }
+        if(!apiUrl){
+            setError("Checkout is not available right now.");
+            return;
+        }
+
         setBusy(true);
-        window.location.href = `lithiumgit://store/checkout?period=${encodeURIComponent(period)}`;
-        window.setTimeout(() => {
-            if (document.hasFocus())
-                setAppLaunchFailed(true);
+        try{
+            const response=await fetch(`${apiUrl}/Subscription/checkout`,{
+                method:"POST",
+                headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+                body:JSON.stringify({period}),
+                cache:"no-store",
+            });
+            const envelope=await response.json() as IEnvelope<ICheckout>;
+            const checkoutUrl=envelope.data?.checkoutUrl;
+            if(!response.ok||!envelope.isSuccess||!checkoutUrl)
+                throw new Error(envelope.message||"Could not open the payment page.");
+            const target=new URL(checkoutUrl);
+            if(target.protocol!=="https:"||target.hostname!=="checkout.freemius.com")
+                throw new Error("The payment link returned by the server is invalid.");
+            window.location.assign(target.toString());
+        }
+        catch(checkoutError){
+            setError(checkoutError instanceof Error?checkoutError.message:"Could not open the payment page.");
             setBusy(false);
-        }, 1800);
+        }
     };
 
     if (platform === null)
         return <div className="pricing-web-checkout"><p>Checking available checkout options…</p></div>;
-
-    if (platform === "other")
-        return <div className="pricing-web-checkout">
-            <p>Payment system is under construction.</p>
-        </div>;
 
     return <form className="pricing-web-checkout" onSubmit={purchase}>
         <label id="checkout-period-label" htmlFor="checkout-period">Billing period</label>
@@ -101,11 +137,13 @@ export default function CheckoutOptions() {
                 </button>
             </div>}
         </div>
+        {error&&<p className="text-danger" role="alert">{error}</p>}
         {appLaunchFailed && <p role="status">
             LithiumGit did not open? <a href={Distributions.MsStoreLink} target="_blank" rel="noreferrer">Install LithiumGit from Microsoft Store</a>, then return here.
         </p>}
         <button className="pricing-button pricing-button-primary" type="submit" disabled={busy}>
-            {busy ? "Opening LithiumGit…" : "Continue in LithiumGit"}
+            {busy ? (platform === "windows" ? "Opening LithiumGit…" : "Opening secure checkout…") : (platform === "windows" ? "Continue in LithiumGit" : "Continue to payment")}
         </button>
+        {platform === "other"&&<p>Sign in to your LithiumGit account to connect the purchase to your Premium access.</p>}
     </form>;
 }
