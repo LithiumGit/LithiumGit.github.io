@@ -167,6 +167,11 @@ export default function GitResetVsRevertVsRestore() {
                     — every command below is far easier to reason about once those three are clear.
                 </p>
 
+                <p className="blog-prereq">
+                    If <code>git reset --hard HEAD~1</code> deleted a commit from your branch, read our{' '}
+                    <a href="/blogs/recover-commit-after-git-hard-reset">step-by-step commit recovery guide</a>.
+                </p>
+
                 {/* ── SECTION 1 — THE CORE CONCEPT ── */}
                 <section className="blog-section">
                     <h2>The Core Difference in One Sentence</h2>
