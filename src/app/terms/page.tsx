@@ -18,7 +18,7 @@ export default function TermsOfService(){
                 <div className="col-12 col-md-8">
                     <h3>LithiumGit Terms of Use</h3>
                     <br />
-                    <h5>Last updated: 27 November, 2026</h5>
+                    <h5>Last updated: 11 December, 2026</h5>
                     <p className="pt-2">
                         These terms cover LithiumGit accounts, subscriptions, and use of lithiumgit.com. Software licensing terms
                         are in the <a href="https://github.com/LithiumGit/LithiumGit/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" className="text-primary">LithiumGit LICENSE file</a>.
@@ -32,9 +32,9 @@ export default function TermsOfService(){
                             credentials secure and provide accurate account information.
                         </li>
                         <li>
-                            <strong>Purchase.</strong> Premium subscriptions are purchased through Microsoft Store in the Store
-                            version of LithiumGit, or through lithiumgit.com with Paddle. The purchase is also subject to the terms
-                            of the payment provider used at checkout.
+                            <strong>Purchase.</strong> Premium subscriptions may be purchased through Microsoft Store in the Store
+                            version of LithiumGit or through online checkout when available. Each purchase is also subject to the
+                            terms of the payment provider used at checkout.
                         </li>
                         <li>
                             <strong>Billing and renewal.</strong> The billing period and price are shown at checkout. Subscriptions
@@ -42,13 +42,12 @@ export default function TermsOfService(){
                         </li>
                         <li>
                             <strong>Cancellation.</strong> You can cancel a Microsoft Store subscription
-                            at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>,
-                            or a website subscription through <a target="_blank" rel="noopener noreferrer" href="https://paddle.net">Paddle.net</a>.
-                            Cancellation stops future renewals. Premium access continues until the end of the current paid period.
+                            at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>.
+                            For an online subscription, follow the cancellation instructions provided by the payment provider or contact
+                            LithiumGit support. Cancellation stops future renewals. Premium access continues until the end of the current paid period.
                         </li>
                         <li>
-                            <strong>Refunds.</strong> The Microsoft Store or Paddle handles refund requests under its policies and
-                            applicable law.
+                            <strong>Refunds.</strong> The payment provider handles refund requests under its policies and applicable law.
                         </li>
                         <li>
                             <strong>Premium features and pricing.</strong> The features and prices offered may change. Any price

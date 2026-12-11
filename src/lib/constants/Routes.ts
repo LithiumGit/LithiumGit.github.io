@@ -3,7 +3,6 @@
     static readonly Download = "/download";
     static readonly Pricing = "/pricing";
     static readonly Checkout = "/checkout";
-    static readonly CheckoutSuccess = "/checkout/success";
     static readonly SignIn = "/sign-in";
     static readonly SignUp = "/sign-up";
     static readonly AccountSettings = "/account/settings";

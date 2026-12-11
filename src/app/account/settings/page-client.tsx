@@ -115,11 +115,7 @@ export default function AccountSettings(){
                         Manage or cancel your purchase from the Microsoft account used to subscribe: {" "}
                         <a href="https://account.microsoft.com/services" target="_blank" rel="noopener noreferrer">Microsoft Services &amp; subscriptions</a>.
                     </p>}
-                    {normalizedSource==="paddle"&&<p>
-                        Use the <strong>Manage subscription</strong> link in your Paddle receipt, or visit {" "}
-                        <a href="https://paddle.net" target="_blank" rel="noopener noreferrer">Paddle&apos;s buyer portal</a> and request cancellation.
-                    </p>}
-                    {normalizedSource!=="microsoftstore"&&normalizedSource!=="paddle"&&<p>
+                    {normalizedSource!=="microsoftstore"&&<p>
                         Contact <a href="mailto:tulshidas37@gmail.com">LithiumGit support</a> for help identifying where to cancel.
                     </p>}
                 </div>}

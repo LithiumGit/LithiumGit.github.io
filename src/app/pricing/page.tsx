@@ -69,7 +69,7 @@ export default function PricingPage() {
                 </article>
             </section>
 
-            <p className="pricing-note">Payments are processed securely through Paddle. Premium access is linked to your LithiumGit account.</p>
+            <p className="pricing-note">Windows subscriptions are purchased through Microsoft Store. Payment system is under construction on other platforms. Premium access is linked to your LithiumGit account.</p>
         </main>
     );
 }

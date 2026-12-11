@@ -18,7 +18,7 @@ export default function Privacy(){
                 <div className="col-12 col-md-8">
                     <h3>LithiumGit Privacy Policy</h3>
                     <br />
-                    <h5>Last updated: 2 December, 2026</h5>
+                    <h5>Last updated: 11 December, 2026</h5>
                     <p className="pt-2">
                         This policy explains what information LithiumGit collects, why, and who it is shared with. It covers the
                         LithiumGit desktop app, this website (lithiumgit.com), and the LithiumGit account and subscription service.
@@ -67,10 +67,10 @@ export default function Privacy(){
                     </p>
                     <ul>
                         <li>
-                            <strong>Website purchases</strong> are processed by <a target="_blank" href="https://www.paddle.com/legal/privacy">Paddle</a>,
-                            our reseller, which handles payment, taxes and invoices under its own privacy policy. We send Paddle your
-                            LithiumGit account ID to connect the purchase to your account, and Paddle tells us the subscription’s status
-                            and the date it is paid until.
+                            <strong>Website purchases</strong>, when available, are processed by the payment provider identified at
+                            checkout. That provider handles payment details and any applicable taxes and invoices under its own privacy
+                            policy. We share only the account and purchase information needed to connect the subscription to your
+                            LithiumGit account and receive its status.
                         </li>
                         <li>
                             <strong>Microsoft Store purchases</strong> (Windows) are processed by Microsoft with your Microsoft account,
@@ -101,7 +101,8 @@ export default function Privacy(){
                     <h5 className="pt-3">Sharing</h5>
                     <p>
                         We do not sell your information or use it for advertising. We share it only with the services described above
-                        (Paddle, Microsoft and Google) and the providers that host and monitor our server, or when the law requires it.
+                        (Microsoft, Google, and the payment provider used for a purchase) and the providers that host and monitor our
+                        server, or when the law requires it.
                     </p>
 
                     <h5 className="pt-3">Keeping and deleting your information</h5>
@@ -112,8 +113,8 @@ export default function Privacy(){
                     </p>
                     <p>
                         Deleting your account does not cancel a subscription. Cancel a Microsoft Store subscription
-                        at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>, and a
-                        website subscription at <a target="_blank" href="https://paddle.net">paddle.net</a> or by emailing us.
+                        at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>. For a
+                        website subscription, follow the cancellation instructions from the provider used for purchase or email us.
                     </p>
 
                     <h5 className="pt-3">Your rights</h5>
