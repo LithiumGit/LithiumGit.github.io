@@ -67,10 +67,9 @@ export default function Privacy(){
                     </p>
                     <ul>
                         <li>
-                            <strong>Website purchases</strong>, when available, are processed by the payment provider identified at
-                            checkout. That provider handles payment details and any applicable taxes and invoices under its own privacy
-                            policy. We share only the account and purchase information needed to connect the subscription to your
-                            LithiumGit account and receive its status.
+                            <strong>Website purchases</strong> are processed by Freemius. Freemius handles payment details and any
+                            applicable taxes and invoices under its own privacy policy. We share your account email and the information
+                            needed to connect the subscription to your LithiumGit account and receive its status.
                         </li>
                         <li>
                             <strong>Microsoft Store purchases</strong> (Windows) are processed by Microsoft with your Microsoft account,
@@ -101,7 +100,7 @@ export default function Privacy(){
                     <h5 className="pt-3">Sharing</h5>
                     <p>
                         We do not sell your information or use it for advertising. We share it only with the services described above
-                        (Microsoft, Google, and the payment provider used for a purchase) and the providers that host and monitor our
+                        (Microsoft, Google, and Freemius for website purchases) and the providers that host and monitor our
                         server, or when the law requires it.
                     </p>
 
@@ -114,7 +113,7 @@ export default function Privacy(){
                     <p>
                         Deleting your account does not cancel a subscription. Cancel a Microsoft Store subscription
                         at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>. For a
-                        website subscription, follow the cancellation instructions from the provider used for purchase or email us.
+                        website subscription, use the Freemius Customer Portal link in your purchase email or email us for help finding it.
                     </p>
 
                     <h5 className="pt-3">Your rights</h5>

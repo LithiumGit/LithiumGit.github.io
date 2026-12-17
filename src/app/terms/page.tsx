@@ -43,8 +43,9 @@ export default function TermsOfService(){
                         <li>
                             <strong>Cancellation.</strong> You can cancel a Microsoft Store subscription
                             at <a target="_blank" href="https://account.microsoft.com/services">account.microsoft.com/services</a>.
-                            For an online subscription, follow the cancellation instructions provided by the payment provider or contact
-                            LithiumGit support. Cancellation stops future renewals. Premium access continues until the end of the current paid period.
+                            For a website subscription, manage cancellation through the Freemius Customer Portal using the link in your
+                            purchase email, or contact LithiumGit support if you need help finding it. Cancellation stops future renewals.
+                            Premium access continues until the end of the current paid period.
                         </li>
                         <li>
                             <strong>Refunds.</strong> The payment provider handles refund requests under its policies and applicable law.
