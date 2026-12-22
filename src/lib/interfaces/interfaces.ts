@@ -9,6 +9,8 @@ export interface IGitClientItem{
     firstReleaseYear?:number;
     iconWidth?:number;
     bestFor?:string;
+    /** Short "best for" text for the comparison table. */
+    shortBestFor?:string;
     pros?:string[];
     cons?:string[];
 }

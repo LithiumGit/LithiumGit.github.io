@@ -64,10 +64,10 @@ const blogs = [
         note: "Keep this nearby when a merge is not as simple as it looks.",
     },
     {
-        title: "Best Git Desktop Applications: Top Git GUI Clients Compared",
+        title: "Best Git GUI Clients: 13 Git Desktop Apps Compared",
         href: "/most-popular-git-gui-clients",
         category: "Git Tools",
-        description: "Compare popular Git desktop apps across workflow fit, platform support, pricing, and developer experience.",
+        description: "Compare 13 Git GUI clients for Windows, Mac, and Linux, from free open-source tools to paid apps, with pros, cons, and a quick decision guide.",
         note: "Start here when selecting a Git GUI for your team.",
     },
 ];

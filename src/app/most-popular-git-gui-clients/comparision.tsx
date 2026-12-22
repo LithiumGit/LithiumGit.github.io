@@ -1,8 +1,14 @@
+import { PopularGitClients } from "../../lib/constants/PopularGitClients";
+
 export function Comparision(){
     return (
       <div>
-        <h2 className="pt-5">Best Git Desktop Applications — Quick Comparison</h2>
+        <h2 className="pt-5">Best Git GUI Clients Compared: Platforms, Price, and Best Use</h2>
         <table className="comparison-table">
+          <caption className="small pt-2" style={{captionSide:"bottom"}}>
+            {PopularGitClients.list.length} Git desktop applications compared by platform, price, and best use.
+            Prices and plans change often; check each vendor&apos;s site before buying.
+          </caption>
           <thead>
             <tr>
               <th>Git Desktop App</th>
@@ -12,48 +18,14 @@ export function Comparision(){
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>LithiumGit</strong></td>
-              <td>Windows, Mac, Linux</td>
-              <td>Free</td>
-              <td>Best free cross-platform Git desktop application</td>
-            </tr>
-            <tr>
-              <td>GitKraken</td>
-              <td>Windows, Mac, Linux</td>
-              <td>Free &amp; Paid</td>
-              <td>Best visual Git client for teams</td>
-            </tr>
-            <tr>
-              <td>TortoiseGit</td>
-              <td>Windows</td>
-              <td>Free</td>
-              <td>Best Git app for Windows shell integration</td>
-            </tr>
-            <tr>
-              <td>Fork</td>
-              <td>Windows, Mac</td>
-              <td>Free (eval) / Paid</td>
-              <td>Best Git desktop app for power users</td>
-            </tr>
-            <tr>
-              <td>Sourcetree</td>
-              <td>Windows, Mac</td>
-              <td>Free</td>
-              <td>Best free Git client for Atlassian users</td>
-            </tr>
-            <tr>
-              <td>Tower</td>
-              <td>Mac, Windows</td>
-              <td>Paid</td>
-              <td>Best professional/enterprise Git client</td>
-            </tr>
-            <tr>
-              <td>GitHub Desktop</td>
-              <td>Windows, Mac</td>
-              <td>Free</td>
-              <td>Best Git app for GitHub beginners</td>
-            </tr>
+            {PopularGitClients.list.map(client=>(
+              <tr key={client.name}>
+                <td>{client.name === "LithiumGit" ? <strong>{client.name}</strong> : client.name}</td>
+                <td>{client.os.replace(", &", ",")}</td>
+                <td>{client.price}</td>
+                <td>{client.shortBestFor || client.bestFor}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
